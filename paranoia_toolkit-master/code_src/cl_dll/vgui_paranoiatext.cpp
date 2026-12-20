@@ -1,3 +1,4 @@
+extern "C" void Android_SetMissionText(const char* rawText);
 #include "hud.h"
 #include "cl_util.h"
 #include "vgui_TeamFortressViewport.h"
@@ -744,6 +745,9 @@ CParanoiaTextPanel::CParanoiaTextPanel(char* filename) : Panel(0, 0, ScreenWidth
 	}
 
 
+	Android_SetMissionText(pFile);
+	Android_SetMissionText(pFile);
+	Android_SetMissionText(pFile);
 	char* ptext = pFile;
 	char tagName[32];
 

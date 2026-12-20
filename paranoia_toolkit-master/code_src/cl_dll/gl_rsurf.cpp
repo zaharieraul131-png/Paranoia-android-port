@@ -1007,7 +1007,7 @@ GLboolean LoadProgramNative(GLenum target, GLenum format, GLsizei len, const cha
 		char buf[64];
 		ConLog("Failed to load fragment program. errorPos %d, isNative %d\n", errorPos, isNative);
 		memcpy(buf, &string[errorPos], 63);
-		buf[64] = 0;
+		buf[63] = 0;
 		ConLog("------------\n%s\n------------\n", buf);
 		return GL_FALSE;
 	}

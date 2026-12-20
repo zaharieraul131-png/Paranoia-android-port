@@ -1,3 +1,4 @@
+static long Android_GL_NoOp_Stub(...) { return 0; }
 //
 // written by BUzer for HL: Paranoia modification
 //

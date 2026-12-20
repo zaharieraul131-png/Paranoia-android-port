@@ -579,6 +579,7 @@ int CGraph::NextNodeInRoute( int iCurrentNode, int iDest, int iHull, int iCap )
 //=========================================================
 int CGraph :: FindShortestPath ( int *piPath, int iStart, int iDest, int iHull, int afCapMask)
 {
+	if (!m_fGraphPresent || !m_pNodes || !m_pRouteInfo || iStart < 0 || iStart >= m_cNodes || iDest < 0 || iDest >= m_cNodes) return 0;
 	int		iVisitNode;
 	int		iCurrentNode;
 	int		iNumPathNodes;

@@ -37,6 +37,7 @@ file(GLOB CLIENT_SOURCES
     "${SRC_DIR}/cl_dll/hl/*.cpp"
     "${SRC_DIR}/pm_shared/*.c"
     "${SRC_DIR}/game_shared/*.cpp"
+    "${CMAKE_SOURCE_DIR}/android_gl/android_hud_overlay.cpp"
     "${CMAKE_SOURCE_DIR}/android_gl/crash_guard.cpp"
 )
 
@@ -58,7 +59,10 @@ target_include_directories(client PRIVATE
 
 target_compile_definitions(client PRIVATE CLIENT_DLL)
 target_link_options(client PRIVATE -Wl,--allow-multiple-definition -Wl,--export-dynamic)
-target_link_libraries(client log m dl)
+target_link_libraries(client m dl)
+if(ANDROID)
+    target_link_libraries(client log)
+endif()
 set_target_properties(client PROPERTIES PREFIX "")
 
 # --- 2. SERVER LIBRARY (hl.so) ---
@@ -86,5 +90,8 @@ target_include_directories(hl PRIVATE
 
 target_compile_definitions(hl PRIVATE VALVE_DLL)
 target_link_options(hl PRIVATE -Wl,--allow-multiple-definition -Wl,--export-dynamic)
-target_link_libraries(hl log m dl)
+target_link_libraries(hl m dl)
+if(ANDROID)
+    target_link_libraries(hl log)
+endif()
 set_target_properties(hl PROPERTIES PREFIX "")

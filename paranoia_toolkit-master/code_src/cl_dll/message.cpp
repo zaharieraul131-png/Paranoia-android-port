@@ -1,3 +1,4 @@
+#include "android_hud_overlay.h"
 /***
 *
 *	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
@@ -418,6 +419,10 @@ int CHudMessage::Draw( float fTime )
 	// Remember the time -- to fix up level transitions
 	m_parms.time = gHUD.m_flTime;
 	// Don't call until we get another message
+	float now = gEngfuncs.GetClientTime();
+	if (g_AndroidSubtitles.dieTime > now) { Android_DrawWrappedText(g_AndroidSubtitles.text, g_AndroidSubtitles.yNorm, 255, 245, 200, true); drawn++; }
+	if (g_AndroidBanner.dieTime > now) { Android_DrawWrappedText(g_AndroidBanner.text, g_AndroidBanner.yNorm, 140, 230, 255, true); drawn++; }
+	if (g_AndroidMissionEnd > now && g_AndroidMissionDoc[0]) { Android_DrawWrappedText(g_AndroidMissionDoc, 0.45f, 220, 255, 220, false); drawn++; }
 	if ( !drawn )
 		m_iFlags &= ~HUD_ACTIVE;
 
@@ -467,17 +472,17 @@ void CHudMessage::MessageAdd( const char *pName, float time )
 			}
 			else if (tempMessage->effect == 3) // buz: link into subtitle system
 			{
-				SubtitleMessageAdd( tempMessage );
+				Android_PushOverlay(g_AndroidSubtitles, tempMessage->pMessage, 0.84f, 5.5f, tempMessage->holdtime, tempMessage->fadein, tempMessage->fadeout, tempMessage->r1, tempMessage->g1, tempMessage->b1); SubtitleMessageAdd(tempMessage); m_iFlags |= HUD_ACTIVE;
 				return;
 			}
 			else if (tempMessage->effect == 4) // buz: link into vgui screen messages system
 			{
-				VGuiAddScreenMessage( tempMessage );
+				Android_PushOverlay(g_AndroidBanner, tempMessage->pMessage, 0.25f, 6.0f, tempMessage->holdtime, tempMessage->fadein, tempMessage->fadeout, tempMessage->r1, tempMessage->g1, tempMessage->b1); VGuiAddScreenMessage(tempMessage); m_iFlags |= HUD_ACTIVE;
 				return;
 			}
 			else if (tempMessage->effect == 5) // buz: link into vgui pickup messages system
 			{
-				VGuiAddPickupMessage( tempMessage );
+				Android_PushOverlay(g_AndroidBanner, tempMessage->pMessage, 0.72f, 4.0f, tempMessage->holdtime, tempMessage->fadein, tempMessage->fadeout, tempMessage->r1, tempMessage->g1, tempMessage->b1); VGuiAddPickupMessage(tempMessage); m_iFlags |= HUD_ACTIVE;
 				return;
 			}
 			else if (tempMessage->effect == 6) // Wargon: Скроллящийся текст.
@@ -487,7 +492,7 @@ void CHudMessage::MessageAdd( const char *pName, float time )
 			}
 			else if (tempMessage->effect >= 20 && tempMessage->effect < 30) // buz: link into tips system
 			{
-				ShowTip( tempMessage );
+				Android_PushOverlay(g_AndroidBanner, tempMessage->pMessage, 0.22f, 7.0f, tempMessage->holdtime, tempMessage->fadein, tempMessage->fadeout, tempMessage->r1, tempMessage->g1, tempMessage->b1); ShowTip(tempMessage); m_iFlags |= HUD_ACTIVE;
 				return;
 			}
 			
