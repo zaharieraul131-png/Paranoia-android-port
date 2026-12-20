@@ -180,6 +180,9 @@ int CMP3::PlayMP3( const char *pszSong )
 	}
 #else
 	gEngfuncs.pfnPrimeMusicStream( pszSong, 0 );
+	m_iIsPlaying = 1;
+	strcpy(m_szMP3File, pszSong);
+	return 1;
 #endif
 }
 

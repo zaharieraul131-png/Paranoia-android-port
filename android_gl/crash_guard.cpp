@@ -2,12 +2,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 #include <unistd.h>
 #include <dlfcn.h>
 #include <unwind.h>
 #include <cxxabi.h>
+#ifndef __ANDROID__
+#include <csignal>
+#endif
 #include <ucontext.h>
+#ifdef __ANDROID__
 #include <android/log.h>
+#else
+#define ANDROID_LOG_FATAL 7
+#define ANDROID_LOG_INFO 4
+static inline int __android_log_print(int, const char*, const char* fmt, ...) {
+    return 0;
+}
+#endif
 
 #define LOG_TAG "ParanoiaGuard"
 #define CRASH_LOG_PATH "/storage/emulated/0/xash/paranoia_crash.txt"
@@ -48,11 +60,16 @@ static void writeCrashReport(int sig, siginfo_t* info, void* ucontext) {
 #if defined(__aarch64__)
     if (ucontext) {
         ucontext_t* uc = static_cast<ucontext_t*>(ucontext);
+#ifdef __ANDROID__
         snprintf(buf, sizeof(buf), "ARM64 Registers: PC=0x%llx | LR=0x%llx | SP=0x%llx | X0=0x%llx",
                  (unsigned long long)uc->uc_mcontext.pc,
                  (unsigned long long)uc->uc_mcontext.regs[30],
                  (unsigned long long)uc->uc_mcontext.sp,
                  (unsigned long long)uc->uc_mcontext.regs[0]);
+#else
+        snprintf(buf, sizeof(buf), "ARM64 Registers: MContext=%p",
+                 reinterpret_cast<void*>(&uc->uc_mcontext));
+#endif
         logLine(buf);
     }
 #endif

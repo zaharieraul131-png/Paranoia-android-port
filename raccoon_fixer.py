@@ -10,7 +10,8 @@ def patch_all():
     # 1. glmanager.cpp NULL GL extension guard
     p = f"{SRC}/cl_dll/glmanager.cpp"
     c = open(p, encoding="latin1").read()
-    c = "static long Android_GL_NoOp_Stub(...) { return 0; }\n" + c
+    if "Android_GL_NoOp_Stub" not in c:
+        c = "static long Android_GL_NoOp_Stub(...) { return 0; }\n" + c
     out, cnt = [], 0
     for ln in c.splitlines():
         out.append(ln)
@@ -24,16 +25,20 @@ def patch_all():
     # 2. nodes.cpp CGraph::FindShortestPath AI crash fix
     p = f"{SRC}/dlls/nodes.cpp"
     c = open(p, encoding="latin1").read()
-    c, n = re.subn(r'(int\s+CGraph\s*::\s*FindShortestPath\s*\([^)]*\)\s*\{)',
-                   r'\1\n\tif (!m_fGraphPresent || !m_pNodes || !m_pRouteInfo || iStart < 0 || iStart >= m_cNodes || iDest < 0 || iDest >= m_cNodes) return 0;', c, count=1)
+    guard = "if (!m_fGraphPresent || !m_pNodes || !m_pRouteInfo || iStart < 0 || iStart >= m_cNodes || iDest < 0 || iDest >= m_cNodes) return 0;"
+    n = 0
+    if guard not in c:
+        c, n = re.subn(r'(int\s+CGraph\s*::\s*FindShortestPath\s*\([^)]*\)\s*\{)',
+                       r'\1\n\t' + guard, c, count=1)
     open(p, "w", encoding="latin1").write(c)
     log(p, 0, "AI-FIX", f"Added bounds guard to CGraph::FindShortestPath ({n})")
 
     # 3. mp3.cpp MUSIC_XASH playback & return fix
     p = f"{SRC}/cl_dll/mp3.cpp"
     c = open(p, encoding="latin1").read()
-    c = c.replace("gEngfuncs.pfnPrimeMusicStream( pszSong, 0 );\n#endif\n}",
-                  "gEngfuncs.pfnPrimeMusicStream( pszSong, 0 );\n\tm_iIsPlaying = 1;\n\tstrcpy(m_szMP3File, pszSong);\n\treturn 1;\n#endif\n}")
+    if "m_iIsPlaying = 1;" not in c:
+        c = c.replace("gEngfuncs.pfnPrimeMusicStream( pszSong, 0 );\n#endif\n}",
+                      "gEngfuncs.pfnPrimeMusicStream( pszSong, 0 );\n\tm_iIsPlaying = 1;\n\tstrcpy(m_szMP3File, pszSong);\n\treturn 1;\n#endif\n}")
     open(p, "w", encoding="latin1").write(c)
     log(p, 184, "AUDIO-FIX", "Enabled MUSIC_XASH playback & fixed return value")
 
@@ -47,7 +52,9 @@ def patch_all():
 
     # 5. message.cpp native subtitles, intro titles, tips & mission docs
     p = f"{SRC}/cl_dll/message.cpp"
-    c = '#include "android_hud_overlay.h"\n' + open(p, encoding="latin1").read()
+    c = open(p, encoding="latin1").read()
+    if '#include "android_hud_overlay.h"' not in c:
+        c = '#include "android_hud_overlay.h"\n' + c
     c = c.replace("SubtitleMessageAdd( tempMessage );", "Android_PushOverlay(g_AndroidSubtitles, tempMessage, 0.84f, 5.5f); SubtitleMessageAdd(tempMessage); m_iFlags |= HUD_ACTIVE;")
     c = c.replace("VGuiAddScreenMessage( tempMessage );", "Android_PushOverlay(g_AndroidBanner, tempMessage, 0.25f, 6.0f); VGuiAddScreenMessage(tempMessage); m_iFlags |= HUD_ACTIVE;")
     c = c.replace("VGuiAddPickupMessage( tempMessage );", "Android_PushOverlay(g_AndroidBanner, tempMessage, 0.72f, 4.0f); VGuiAddPickupMessage(tempMessage); m_iFlags |= HUD_ACTIVE;")
@@ -57,13 +64,16 @@ def patch_all():
 	if (g_AndroidBanner.dieTime > now) { Android_DrawWrappedText(g_AndroidBanner.text, g_AndroidBanner.yNorm, 140, 230, 255, true); drawn++; }
 	if (g_AndroidMissionEnd > now && g_AndroidMissionDoc[0]) { Android_DrawWrappedText(g_AndroidMissionDoc, 0.45f, 220, 255, 220, false); drawn++; }
 	if ( !drawn )"""
-    c = c.replace("if ( !drawn )", draw_code, 1)
+    if "g_AndroidSubtitles.dieTime > now" not in c:
+        c = c.replace("if ( !drawn )", draw_code, 1)
     open(p, "w", encoding="latin1").write(c)
     log(p, 0, "HUD-FIX", "Connected English subtitles, intro titles & mission docs to native HUD")
 
     # 6. vgui_paranoiatext.cpp mission document hook
     p = f"{SRC}/cl_dll/vgui_paranoiatext.cpp"
-    c = 'extern "C" void Android_SetMissionText(const char* rawText);\n' + open(p, encoding="latin1").read()
+    c = open(p, encoding="latin1").read()
+    if 'extern "C" void Android_SetMissionText' not in c:
+        c = 'extern "C" void Android_SetMissionText(const char* rawText);\n' + c
     c = c.replace("char* ptext = pFile;", "Android_SetMissionText(pFile);\n\tchar* ptext = pFile;", 1)
     open(p, "w", encoding="latin1").write(c)
     log(p, 540, "MISSION-FIX", "Hooked CParanoiaTextPanel mission text into Android HUD")
